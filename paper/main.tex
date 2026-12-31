@@ -12,6 +12,8 @@
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
 \usepackage[colorlinks,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
 \usepackage[numbers,sort&compress]{natbib}
+\renewcommand{\bibfont}{\small}
+\setlength{\bibsep}{3pt}
 \usepackage{caption}
 \captionsetup{font=small,labelfont=bf}
 \usepackage{enumitem}
@@ -55,7 +57,10 @@
       XformAI & XformAI\\
       \small\texttt{jigyanshajeevan@gmail.com} & \small\texttt{anuragamlan41@gmail.com}
     \end{tabular}\par}
-    \vspace{10pt}
+    \vspace{6pt}
+    {\small Project page: \href{https://xformai.github.io/no-harness-fits-all}{\texttt{xformai.github.io/no-harness-fits-all}}\quad\textbullet\quad
+    Code and data: \href{https://github.com/XformAI/no-harness-fits-all}{\texttt{github.com/XformAI/no-harness-fits-all}}\par}
+    \vspace{8pt}
     \resizebox{0.97\textwidth}{!}{\input{figures/hero.tex}}
     \captionof{figure}{\textbf{Three findings at a fixed dollar budget per task.} (1) Team composition matters more
     than model strength (Experiment 1, 96 runs per setup). (2) A harness built from observed failures lifts the cheap
@@ -499,7 +504,10 @@ its cost, while hurting stronger models. Agent design is a matching problem betw
 failure modes and the scaffolding around it.
 
 \paragraph{Reproducibility.} The task generator, harness, experiment configurations, analysis
-scripts and the transcripts of all runs are released at \url{https://github.com/XformAI/no-harness-fits-all}.
+scripts and the transcripts of all runs are released under the MIT license at
+\href{https://github.com/XformAI/no-harness-fits-all}{\texttt{github.com/XformAI/no-harness-fits-all}}. Interactive versions of the main
+results are on the project page,
+\href{https://xformai.github.io/no-harness-fits-all}{\texttt{xformai.github.io/no-harness-fits-all}}.
 
 \FloatBarrier
 \section*{Acknowledgments}
