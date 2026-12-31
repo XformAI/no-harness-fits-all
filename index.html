@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No Harness Fits All: Budgeted LLM Agents, Team Structure, and Model-Matched Scaffolding</title>
+<meta name="description" content="At a fixed dollar budget per task, team composition matters more than model strength, most harness settings matter little, and a harness built from observed failures helps the model it was designed for and hurts the others.">
+<meta property="og:title" content="No Harness Fits All">
+<meta property="og:description" content="Budgeted LLM agents, team structure, and model-matched scaffolding. 1,530 graded runs on three frontier models.">
+<meta property="og:image" content="https://xformai.github.io/no-harness-fits-all/assets/img/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2328'/%3E%3Crect x='7' y='18' width='4' height='7' rx='1' fill='%23f47230'/%3E%3Crect x='14' y='11' width='4' height='14' rx='1' fill='%23257de0'/%3E%3Crect x='21' y='7' width='4' height='18' rx='1' fill='%2300b894'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">No Harness Fits All</a>
+    <nav aria-label="Sections">
+      <a href="#findings">Findings</a>
+      <a href="#task">The task</a>
+      <a href="#results">Results</a>
+      <a href="#guidance">Guidance</a>
+      <a href="#cite">Cite</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow reveal">Research paper &middot; 2026</p>
+      <h1 class="reveal">No Harness Fits&nbsp;All</h1>
+      <p class="subtitle reveal">Budgeted LLM Agents, Team Structure, and Model-Matched Scaffolding</p>
+      <p class="authors reveal">
+        <span>Jigyansha Jeevan Rout</span><span class="dot" aria-hidden="true">&middot;</span><span>Amlan Anurag</span>
+        <span class="aff">XformAI</span>
+      </p>
+      <div class="buttons reveal">
+        <a class="btn primary" href="paper.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Paper (PDF)</a>
+        <a class="btn" href="https://github.com/XformAI/no-harness-fits-all"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code &amp; data</a>
+        <a class="btn" href="#cite">BibTeX</a>
+        <span class="btn ghost" title="The arXiv link will be added once the paper is announced">arXiv &middot; coming soon</span>
+      </div>
+    </div>
+
+    <!-- animated hero visual: an agent reading documents while the budget drains -->
+    <figure class="hero-vis reveal" aria-label="Animation: an agent opens documents one by one while its dollar budget drains">
+      <div class="hv-head">
+        <span class="hv-agent"><span class="pulse" aria-hidden="true"></span>Agent reading</span>
+        <span class="hv-budget">Budget left <b id="hvMoney">$0.30</b></span>
+      </div>
+      <div class="hv-meter" aria-hidden="true"><span id="hvMeter"></span></div>
+      <div class="hv-docs" id="hvDocs" aria-hidden="true"></div>
+      <div class="hv-msg" id="hvMsg" aria-live="off">
+        <code>[Budget: $0.190 of $0.30 remaining; &hellip; about 23 more steps.]</code>
+      </div>
+      <figcaption>Every run has a hard dollar budget. One sentence in this message changed how much strong models read.</figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap tldr reveal">
+    <p><b>TL;DR.</b> We gave Claude agents a fixed dollar budget per task and 1,530 document-analysis tasks where the shortcut
+    answer is always wrong. A strong lead with cheap helpers beats every other team. Most harness tweaks do nothing. And a
+    harness designed from observed failures lifts the cheap model by 20 points while lowering the strong ones, because one
+    budget message makes them stop reading. <b>Match the harness to the model it wraps.</b></p>
+  </div>
+</section>
+
+<!-- ===================== FINDINGS ===================== -->
+<section class="band" id="findings">
+  <div class="wrap">
+    <h2 class="reveal">Three findings at a fixed dollar budget</h2>
+    <p class="lede reveal">Same money per task in every comparison. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5.</p>
+    <div class="cards">
+      <!-- card 1 -->
+      <article class="card reveal" data-anim="teams">
+        <p class="num">1</p>
+        <h3>Expensive head, cheap hands</h3>
+        <p class="sub">Accuracy over 96 runs per setup</p>
+        <div class="team-row">
+          <div class="chips"><span class="chip opus">Opus</span><span class="arr" aria-hidden="true">&rarr;</span><span class="chip haiku">Haiku</span><span class="chip haiku">Haiku</span><span class="chip haiku">Haiku</span></div>
+          <div class="bar"><span class="fill green" style="--w:82.3%"></span></div>
+          <p class="big"><span class="count" data-to="82">82</span>%</p>
+        </div>
+        <div class="team-row">
+          <div class="chips"><span class="chip opus">Opus</span><span class="arr" aria-hidden="true">&rarr;</span><span class="chip opus">Opus</span><span class="chip opus">Opus</span><span class="chip opus">Opus</span></div>
+          <div class="bar"><span class="fill grey" style="--w:28.1%"></span></div>
+          <p class="big"><span class="count" data-to="28">28</span>%</p>
+        </div>
+        <p class="note">The strongest model in every role is the least accurate setup: each read costs too much, so the team runs out of money.</p>
+      </article>
+      <!-- card 2 -->
+      <article class="card reveal" data-anim="slopes">
+        <p class="num">2</p>
+        <h3>One harness, opposite effects</h3>
+        <p class="sub">Accuracy, standard &rarr; failure-driven harness</p>
+        <div class="slopes">
+          <div class="slope up" style="--a:65;--b:85"><span class="delta">+20</span><span class="track"><span class="seg"></span></span><span class="m">Haiku</span></div>
+          <div class="slope down" style="--a:90;--b:75"><span class="delta">&minus;15</span><span class="track"><span class="seg"></span></span><span class="m">Sonnet</span></div>
+          <div class="slope down" style="--a:75;--b:62"><span class="delta">&minus;13</span><span class="track"><span class="seg"></span></span><span class="m">Opus</span></div>
+        </div>
+        <p class="note">Held-out tasks, 48 paired runs per model. The components that fix the cheap model's bookkeeping slow the strong models down.</p>
+      </article>
+      <!-- card 3 -->
+      <article class="card reveal" data-anim="docs">
+        <p class="num">3</p>
+        <h3>One sentence made agents quit</h3>
+        <p class="sub">Documents Sonnet opens per task</p>
+        <code class="bubble">&hellip; about 23 more steps.</code>
+        <p class="doclab o">with the step count <b class="count" data-to="21">21</b></p>
+        <div class="docgrid" data-n="21" data-c="o" aria-hidden="true"></div>
+        <p class="doclab b">without it <b class="count" data-to="44">44</b></p>
+        <div class="docgrid" data-n="44" data-c="b" aria-hidden="true"></div>
+        <p class="note">Told how many steps were left, the strong model stopped reading early. Removing that line restored its reading.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TASK ===================== -->
+<section id="task">
+  <div class="wrap">
+    <h2 class="reveal">Tasks where the shortcut is always wrong</h2>
+    <p class="lede reveal">Each task is a generated company document store of up to 396 documents (about 71K tokens). The question needs
+    corrections, superseded corrections, leadership handovers, office moves and a currency policy applied, so an agent that
+    skims gets a plausible but wrong number. Here is one real held-out task. Switch between the two ways of reading it.</p>
+
+    <div class="taskbox reveal" id="taskbox" data-mode="careful">
+      <p class="q"><b>Question</b> <span class="muted">(48 projects, 267 documents)</span><br>
+      <i>What was the total actual 2026 spend in US dollars (all twelve months, after applying every published correction and the
+      company's currency policy) across all projects whose project lead as of 31 December 2026 was based in the Lisbon office as of
+      31 December 2026?</i></p>
+
+      <div class="seg-ctl" role="radiogroup" aria-label="How the agent reads">
+        <button role="radio" aria-checked="false" data-mode="shortcut">Shortcut reading</button>
+        <button role="radio" aria-checked="true" data-mode="careful">Careful reading</button>
+      </div>
+
+      <div class="docs">
+        <div class="d report"><span class="tag">report</span><p class="path">finance/2026-03-mobile.md</p><p><code>| Nimbus-61 | $20,614 | delayed |</code></p></div>
+        <div class="d corr"><span class="tag">correction</span><p class="path">memos/memo-010.md &middot; 12 Apr</p><p><b>Correction notice.</b> Nimbus-61 was misreported as $20,614. The correct figure is $20,758.</p></div>
+        <div class="d corr"><span class="tag">supersedes</span><p class="path">memos/memo-018.md &middot; 27 May</p><p><b>Further correction.</b> This notice supersedes memo-010&hellip; The correct actual spend is $16,517.</p></div>
+        <div class="d corr"><span class="tag">policy</span><p class="path">memos/memo-001.md</p><p><b>Currency policy.</b> Some departments report in euros. Convert at 1&nbsp;EUR = 1.08&nbsp;USD.</p></div>
+        <div class="d corr"><span class="tag">handover</span><p class="path">memos/memo-006.md</p><p><b>Leadership change.</b> From 1 April 2026, Ximena Novak takes over Raven-59 from Nadia Weber.</p></div>
+        <div class="d corr"><span class="tag">relocation</span><p class="path">memos/memo-005.md</p><p><b>Office move.</b> Dalia Yilmaz relocates from Montreal to Lisbon, effective 1 April 2026.</p></div>
+        <div class="d distr"><span class="tag">distractor</span><p class="path">finance/2026-01-growth.md</p><p><b>Outlook (forecast, not actuals):</b> Atlas-66 next-month forecast &euro;53,000</p></div>
+        <div class="d distr"><span class="tag">distractor</span><p class="path">notes/planning-01.md</p><p><b>Planning notes (draft).</b> Raven-59: draft estimate for 2026-03 was $9,000.</p></div>
+      </div>
+      <p class="more muted">+ 259 more documents. The people/ and projects/ files show only the January state.</p>
+
+      <div class="answer" aria-live="polite">
+        <div class="ans careful"><span class="ic ok" aria-hidden="true">&check;</span><div><p class="lbl">Correct answer</p><p class="val">$3,368,930</p><p class="why">Latest correction wins, year-end leads and offices, euros at 1.08.</p></div></div>
+        <div class="ans shortcut"><span class="ic bad" aria-hidden="true">&times;</span><div><p class="lbl">Shortcut answer, graded wrong</p><p class="val">$3,691,113</p><p class="why">Reported figures, January leads and offices.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RESULTS ===================== -->
+<section class="band" id="results">
+  <div class="wrap">
+    <h2 class="reveal">Results</h2>
+
+    <!-- Exp 1 -->
+    <div class="exp reveal">
+      <div class="exp-head">
+        <p class="kicker">Experiment 1 &middot; 576 runs</p>
+        <h3>Single agents vs. teams at the same budget</h3>
+        <p>Accuracy as the per-task budget grows (24 tasks per point, two corpus sizes pooled). Color shows the model that does the reading; dashed lines are teams with an Opus lead. Hover or tap a
+        point for details; click a legend entry to highlight one setup.</p>
+      </div>
+      <div class="chart" id="chartExp1" role="img" aria-label="Line chart of accuracy against budget for six setups"></div>
+      <div class="legend" id="legendExp1"></div>
+      <details class="table-view"><summary>Show as a table</summary><div id="tableExp1"></div></details>
+    </div>
+
+    <!-- Exp 2 -->
+    <div class="exp reveal">
+      <div class="exp-head">
+        <p class="kicker">Experiment 2 &middot; 528 runs</p>
+        <h3>Ten harness settings, changed one at a time</h3>
+        <p>Change in accuracy against each model's standard harness (24 paired tasks, $0.75 budget). Most settings move
+        accuracy by one task or less. Two hurt: clearing old context, and allowing only one tool call per turn.</p>
+      </div>
+      <div class="chart" id="chartExp2" role="img" aria-label="Bar chart of accuracy change for ten harness settings, Sonnet and Haiku"></div>
+      <div class="legend" id="legendExp2"></div>
+      <details class="table-view"><summary>Show as a table</summary><div id="tableExp2"></div></details>
+    </div>
+
+    <!-- Exp 3 -->
+    <div class="exp reveal">
+      <div class="exp-head">
+        <p class="kicker">Experiment 3 &middot; 336 runs on held-out tasks</p>
+        <h3>A harness built from observed failures</h3>
+        <p>Four components, each aimed at a failure seen in Experiments 1&ndash;2: a coverage tracker, a fact ledger with an exact
+        calculator, budget pacing, and a pre-submission check. Then tested on 24 tasks the design never saw, at two budgets.</p>
+      </div>
+      <div class="two">
+        <div>
+          <div class="chart" id="chartExp3" role="img" aria-label="Slope chart of accuracy with the standard and failure-driven harness for three models"></div>
+          <div class="legend" id="legendExp3"></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><p class="sv"><span class="count" data-to="85">85</span>%</p><p class="sl">Haiku with the failure-driven harness, up from 65% (p = 0.013)</p></div>
+          <div class="stat"><p class="sv"><span class="count" data-to="94">94</span>%</p><p class="sl">the best team (Opus lead + Haiku helpers) on the same tasks</p></div>
+          <div class="stat"><p class="sv"><span class="count" data-to="3.7" data-dec="1">3.7</span>&times;</p><p class="sl">cheaper per solved task: $0.081 for Haiku vs. $0.302 for the team</p></div>
+        </div>
+      </div>
+      <details class="table-view"><summary>Show as a table</summary><div id="tableExp3"></div></details>
+    </div>
+
+    <!-- Exp 3b -->
+    <div class="exp reveal">
+      <div class="exp-head">
+        <p class="kicker">Experiment 3b &middot; pacing ablation</p>
+        <h3>Why the strong models got worse</h3>
+        <p>The same harness with one thing removed: the pacing line that says how many steps the remaining money buys. Documents
+        opened per task on the same 44 paired cells.</p>
+      </div>
+      <div class="chart" id="chartExp3b" role="img" aria-label="Bar chart of documents opened per task for three harness versions, Sonnet and Opus"></div>
+      <div class="legend" id="legendExp3b"></div>
+      <figure class="fig">
+        <img src="assets/img/early_stop_trace.png" alt="Three Sonnet runs on one task: with the pacing message it opens 6 documents and answers wrongly; without it, it opens 22 and is correct" loading="lazy" data-zoom>
+        <figcaption><b>One task, three Sonnet runs.</b> With the pacing message, Sonnet answers after opening 6 documents while the
+        message still estimates about 23 more steps, and is wrong. With pacing removed it opens 22 and is correct. Only the
+        budget message differs between the orange and blue runs.</figcaption>
+      </figure>
+      <details class="table-view"><summary>Show as a table</summary><div id="tableExp3b"></div></details>
+    </div>
+
+    <!-- gallery -->
+    <div class="exp reveal">
+      <div class="exp-head">
+        <p class="kicker">More from the paper</p>
+        <h3>Reading predicts accuracy for strong models only</h3>
+      </div>
+      <div class="gallery">
+        <figure class="fig"><img src="assets/img/reading_vs_accuracy.png" alt="Accuracy against share of documents opened, per model" loading="lazy" data-zoom>
+          <figcaption>Across setups, the share of documents opened predicts accuracy for Opus and Sonnet (rank correlation 0.93
+          and 0.83) but not for Haiku (0.08), which already reads most of the corpus and fails for other reasons.</figcaption></figure>
+        <figure class="fig"><img src="assets/img/failure_modes.png" alt="How each setup's runs end on held-out tasks" loading="lazy" data-zoom>
+          <figcaption>How runs end on the held-out tasks: correct, near miss, shortcut answer, other wrong answer, no answer, or
+          out of budget.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== GUIDANCE ===================== -->
+<section id="guidance">
+  <div class="wrap">
+    <h2 class="reveal">Practical guidance</h2>
+    <ol class="guide">
+      <li class="reveal"><b>If you use a team, put the expensive model in the lead role only.</b> Cheap helpers do the reading.</li>
+      <li class="reveal"><b>Keep parallel tool calls, and avoid automatic context clearing</b> on tasks that need many facts kept at once.</li>
+      <li class="reveal"><b>For cheap models, add a fact ledger, a calculator and a pre-submission check.</b> They read enough but add up wrong.</li>
+      <li class="reveal"><b>Avoid step-count budget messages for strong models.</b> They cause early stopping.</li>
+      <li class="reveal"><b>Do not assume a harness that helps one model helps another.</b> Re-evaluate it for each model.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== PAPER + CITE ===================== -->
+<section class="band" id="paper">
+  <div class="wrap paper-grid">
+    <a class="thumb reveal" href="paper.pdf" aria-label="Open the paper (PDF)"><img src="assets/img/page1.jpg" alt="First page of the paper" loading="lazy"></a>
+    <div class="reveal">
+      <h2>Abstract</h2>
+      <p class="abstract">Practitioners building LLM agents must choose which models to use, whether to split work across a team, and
+      how to build the <i>harness</i>: the tools, feedback and control loop around the model. We study all three at a <i>fixed
+      dollar budget per task</i>, on procedurally generated document-analysis tasks (up to 396 documents, about 71K tokens) whose
+      answers require applying corrections, handovers, relocations and a currency policy, so shortcut answers are always wrong.
+      Across 1,530 graded runs on three frontier models we find: (1) team composition matters more than model strength; (2) most
+      harness settings matter less than expected, while automatic context clearing and serialized tool calls hurt; (3) a harness
+      built from observed failures helps the model it was designed for and hurts the others. An ablation traces this to the
+      pacing message. Harnesses should be matched to the failure modes of the model they wrap; there is no single best harness.</p>
+      <div class="buttons">
+        <a class="btn primary" href="paper.pdf">Read the paper</a>
+        <a class="btn" href="https://github.com/XformAI/no-harness-fits-all">Code, data &amp; all 1,530 transcripts</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cite">
+  <div class="wrap">
+    <h2 class="reveal">Cite</h2>
+    <div class="bib reveal">
+      <button class="copy" id="copyBib" type="button">Copy</button>
+<pre id="bibtex">@misc{rout2026noharness,
+  title  = {No Harness Fits All: Budgeted {LLM} Agents, Team
+            Structure, and Model-Matched Scaffolding},
+  author = {Rout, Jigyansha Jeevan and Anurag, Amlan},
+  year   = {2026},
+  note   = {arXiv preprint}
+}</pre>
+    </div>
+    <p class="ack reveal"><b>Acknowledgments.</b> We thank Anthropic for their generous support under the Claude startup plan.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>&copy; 2026 Jigyansha Jeevan Rout and Amlan Anurag, XformAI. Code under the
+    <a href="https://github.com/XformAI/no-harness-fits-all/blob/main/LICENSE">MIT license</a>.</p>
+    <p><a href="https://github.com/XformAI/no-harness-fits-all">GitHub</a> &middot; <a href="paper.pdf">PDF</a> &middot; <a href="#top">Back to top</a></p>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="zoom" id="zoom" hidden><img alt=""><button type="button" aria-label="Close">&times;</button></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
