@@ -1,0 +1,92 @@
+{
+  "name": "exp3_failure_driven_harness",
+  "description": "Failure-driven harness (coverage tracker, fact ledger + calculator, budget pacing, submit check) vs baseline, on held-out tasks. V3 final after exp2: no exp2 variant improved accuracy significantly, so nothing added.",
+  "task_version": "v2",
+  "sizes": [
+    "hard-large",
+    "hard-xl"
+  ],
+  "tasks_per_size": 12,
+  "seed_offset": 1000,
+  "budgets_usd": [
+    0.3,
+    0.75
+  ],
+  "conditions": [
+    {
+      "name": "opus:baseline",
+      "lead": "claude-opus-5-5",
+      "worker": null,
+      "harness": {}
+    },
+    {
+      "name": "opus:v3",
+      "lead": "claude-opus-5-5",
+      "worker": null,
+      "harness": {
+        "coverage": true,
+        "ledger": true,
+        "budget_style": "pacing",
+        "submit_check": true
+      }
+    },
+    {
+      "name": "sonnet:baseline",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {}
+    },
+    {
+      "name": "sonnet:v3",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {
+        "coverage": true,
+        "ledger": true,
+        "budget_style": "pacing",
+        "submit_check": true
+      }
+    },
+    {
+      "name": "haiku:baseline",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {}
+    },
+    {
+      "name": "haiku:v3",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {
+        "coverage": true,
+        "ledger": true,
+        "budget_style": "pacing",
+        "submit_check": true
+      }
+    },
+    {
+      "name": "team-opus+haiku:baseline",
+      "lead": "claude-opus-5-5",
+      "worker": "claude-haiku-5-5",
+      "harness": {}
+    }
+  ],
+  "effort": {
+    "claude-opus-5-5": "medium",
+    "claude-sonnet-5-5": "medium",
+    "claude-haiku-5-5": "medium"
+  },
+  "max_turns_lead": 60,
+  "max_turns_worker": 20,
+  "concurrency": 8,
+  "pilot": {
+    "sizes": [
+      "hard-xl"
+    ],
+    "tasks_per_size": 1,
+    "budgets_usd": [
+      0.75
+    ],
+    "seed_offset": 2000
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "name": "exp1_multiagent_v2",
+  "description": "Budget sweep: single agent vs lead+helpers at equal dollar budget on hard (v2) multi-hop document tasks.",
+  "task_version": "v2",
+  "sizes": [
+    "hard-large",
+    "hard-xl"
+  ],
+  "tasks_per_size": 12,
+  "budgets_usd": [
+    0.15,
+    0.3,
+    0.5,
+    0.75
+  ],
+  "conditions": [
+    {
+      "name": "single-opus",
+      "lead": "claude-opus-5-5",
+      "worker": null
+    },
+    {
+      "name": "single-sonnet",
+      "lead": "claude-sonnet-5-5",
+      "worker": null
+    },
+    {
+      "name": "single-haiku",
+      "lead": "claude-haiku-5-5",
+      "worker": null
+    },
+    {
+      "name": "lead-opus+opus",
+      "lead": "claude-opus-5-5",
+      "worker": "claude-opus-5-5"
+    },
+    {
+      "name": "lead-opus+haiku",
+      "lead": "claude-opus-5-5",
+      "worker": "claude-haiku-5-5"
+    },
+    {
+      "name": "lead-opus+sonnet",
+      "lead": "claude-opus-5-5",
+      "worker": "claude-sonnet-5-5"
+    }
+  ],
+  "effort": {
+    "claude-opus-5-5": "medium",
+    "claude-sonnet-5-5": "medium",
+    "claude-haiku-5-5": "medium"
+  },
+  "max_turns_lead": 40,
+  "max_turns_worker": 20,
+  "concurrency": 8,
+  "pilot": {
+    "sizes": [
+      "hard-medium",
+      "hard-large",
+      "hard-xl"
+    ],
+    "tasks_per_size": 4,
+    "budgets_usd": [
+      0.75
+    ]
+  }
+}

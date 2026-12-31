@@ -1,0 +1,45 @@
+{
+ "name": "exp3b_no_pacing",
+ "description": "Ablation of exp3: v3 harness without the pacing budget note (standard budget note as in baseline), for Opus and Sonnet, on the same held-out tasks (seeds 1000+). Tests whether pacing causes strong models to stop early.",
+ "task_version": "v2",
+ "sizes": [
+  "hard-large",
+  "hard-xl"
+ ],
+ "tasks_per_size": 12,
+ "seed_offset": 1000,
+ "budgets_usd": [
+  0.3,
+  0.75
+ ],
+ "conditions": [
+  {
+   "name": "opus:v3-nopace",
+   "lead": "claude-opus-5-5",
+   "worker": null,
+   "harness": {
+    "coverage": true,
+    "ledger": true,
+    "submit_check": true
+   }
+  },
+  {
+   "name": "sonnet:v3-nopace",
+   "lead": "claude-sonnet-5-5",
+   "worker": null,
+   "harness": {
+    "coverage": true,
+    "ledger": true,
+    "submit_check": true
+   }
+  }
+ ],
+ "effort": {
+  "claude-opus-5-5": "medium",
+  "claude-sonnet-5-5": "medium",
+  "claude-haiku-5-5": "medium"
+ },
+ "max_turns_lead": 60,
+ "max_turns_worker": 20,
+ "concurrency": 8
+}

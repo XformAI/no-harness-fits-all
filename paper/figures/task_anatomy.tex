@@ -1,0 +1,49 @@
+% Anatomy of one real task (hard-large, seed 1000, held-out). Excerpts are verbatim from the generated documents.
+\begin{tikzpicture}[
+  font=\scriptsize, >={Stealth[length=2mm]}, line width=0.6pt,
+  doc/.style={draw=#1, fill=white, rounded corners=2pt, align=left, text width=3.3cm, inner sep=4pt,
+              minimum height=1.55cm},
+  doc/.default=cmuted,
+  tag/.style={font=\tiny\bfseries, text=white, fill=#1, rounded corners=1.5pt, inner sep=2pt},
+  lbl/.style={font=\scriptsize, text=cmuted},
+]
+% question
+\node[draw=cink, fill=cink!4, rounded corners=3pt, text width=16.6cm, align=left, inner sep=5pt] (q) at (8.55,6.25)
+  {\textbf{Question} (one of 48 projects, 267 documents):\enspace\itshape What was the total actual 2026 spend in US dollars
+   (all twelve months, after applying every published correction and the company's currency policy) across all projects
+   whose project lead as of 31 December 2026 was based in the Lisbon office as of 31 December 2026?};
+
+% row 1: a correction chain + currency policy
+\node[doc=cblue] (a) at (1.75,4.2) {\docpath{finance/2026-03-mobile.md}\\[2pt]
+  \texttt{| Nimbus-61 | \$20,614 | delayed |}};
+\node[doc=cblue] (b) at (6.3,4.2) {\docpath{memos/memo-010.md} \hfill 12 Apr\\[2pt]
+  \textbf{Correction notice.} Nimbus-61 was misreported as \$20,614. The correct figure is \$20,758.};
+\node[doc=cblue] (c) at (10.85,4.2) {\docpath{memos/memo-018.md} \hfill 27 May\\[2pt]
+  \textbf{Further correction.} This notice supersedes memo-010 \ldots{} The correct actual spend is \$16,517.};
+\node[doc=cyellow] (d) at (15.4,4.2) {\docpath{memos/memo-001.md}\\[2pt]
+  \textbf{Currency policy.} Some departments report in euros. Convert EUR to USD at the fixed rate 1~EUR = 1.08~USD.};
+\draw[->, cblue] (a) -- node[above, lbl, font=\tiny]{corrected} (b);
+\draw[->, cblue] (b) -- node[above, lbl, font=\tiny]{superseded} (c);
+\foreach \n/\t/\c in {a/report/cblue, b/correction/cblue, c/supersedes/cblue, d/policy/cyellow!85!black}
+  \node[tag=\c, anchor=south east] at ([xshift=-3pt]\n.north east) {\t};
+
+% row 2: who leads what, where; distractors
+\node[doc=cgreen] (e) at (1.75,1.95) {\docpath{memos/memo-006.md}\\[2pt]
+  \textbf{Leadership change.} Effective 1 April 2026, Ximena Novak takes over as project lead of Raven-59 from Nadia Weber.};
+\node[doc=cgreen] (f) at (6.3,1.95) {\docpath{memos/memo-005.md}\\[2pt]
+  \textbf{Office move.} Dalia Yilmaz relocates from the Montreal office to the Lisbon office, effective 1 April 2026.};
+\node[doc=cmuted, dashed] (g) at (10.85,1.95) {\docpath{finance/2026-01-growth.md}\\[2pt]
+  All figures in this report are in euros. \textbf{Outlook (forecast, not actuals):} Atlas-66 next-month forecast \texteuro53,000};
+\node[doc=cmuted, dashed] (h) at (15.4,1.95) {\docpath{notes/planning-01.md}\\[2pt]
+  \textbf{Planning notes (draft).} Raven-59: draft estimate for 2026-03 was \$9,000 (planning figure).};
+\foreach \n/\t/\c in {e/handover/cgreen!80!black, f/relocation/cgreen!80!black, g/distractor/cmuted, h/distractor/cmuted}
+  \node[tag=\c, anchor=south east] at ([xshift=-3pt]\n.north east) {\t};
+\node[lbl, anchor=west] at (0.1,0.82) {\textit{people/} and \textit{projects/} files show only the January state};
+\node[lbl, anchor=east] at (17.15,0.82) {+ 259 more documents};
+
+% answers
+\node[draw=cgreen, fill=cgreen!10, rounded corners=3pt, align=center, inner sep=5pt, text width=7.9cm] (gold) at (4.25,-0.2)
+  {\small\textbf{Correct answer: \$3,368,930}\\[1pt]\scriptsize latest correction wins, year-end leads and offices, EUR at 1.08};
+\node[draw=corange, fill=corange!10, rounded corners=3pt, align=center, inner sep=5pt, text width=7.9cm] (naive) at (12.85,-0.2)
+  {\small\textbf{Shortcut answer: \$3,691,113} \ (graded wrong)\\[1pt]\scriptsize reported figures, January leads and offices};
+\end{tikzpicture}

@@ -1,0 +1,63 @@
+% First-page hero figure: the three headline findings. All numbers are from the paper's results.
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=2.2mm]}, line width=0.6pt,
+  card/.style={draw=cmuted!40, fill=cmuted!4, rounded corners=6pt, minimum width=5.65cm, minimum height=6.0cm},
+  big/.style={font=\bfseries\fontsize{19}{21}\selectfont, text=cink},
+  head/.style={font=\small\bfseries, text=cink, align=center},
+  sub/.style={font=\scriptsize, text=cmuted, align=center, text width=5.2cm},
+  chip/.style={draw=#1, fill=#1!12, rounded corners=2pt, font=\scriptsize\bfseries, inner sep=2.5pt, minimum width=0.95cm},
+  doc/.style={draw=#1, fill=white, minimum width=0.17cm, minimum height=0.24cm, inner sep=0pt, line width=0.4pt},
+]
+%================ card 1: team structure ================
+\node[card] (c1) at (2.85,0) {};
+\node[head] at (2.85,2.55) {1.\ Expensive head, cheap hands};
+\node[sub] at (2.85,2.1) {same dollar budget per task};
+% row A: Opus lead + Haiku helpers
+\node[chip=cgreen] (la) at (0.85,1.2) {Opus};
+\foreach \i in {0,1,2} {\node[chip=corange, minimum width=0.9cm] (ha\i) at (2.25+1.05*\i,1.2) {Haiku}; }
+\draw[->, cmuted] (la) -- (ha0);
+\fill[cgreen] (0.35,0.62) rectangle (0.35+4.6*0.82,0.42);
+\node[font=\bfseries\small, text=cink, anchor=west] at (0.35+4.6*0.82+0.08,0.52) {82\%};
+% row B: Opus lead + Opus helpers
+\node[chip=cgreen] (lb) at (0.85,-0.35) {Opus};
+\foreach \i in {0,1,2} {\node[chip=cgreen, minimum width=0.9cm] (hb\i) at (2.25+1.05*\i,-0.35) {Opus}; }
+\draw[->, cmuted] (lb) -- (hb0);
+\fill[cmuted!70] (0.35,-0.93) rectangle (0.35+4.6*0.28,-1.13);
+\node[font=\bfseries\small, text=cink, anchor=west] at (0.35+4.6*0.28+0.08,-1.03) {28\%};
+\node[sub] at (2.85,-2.05) {A strong lead with cheap helpers is the most accurate setup; the strongest model in every role is the least accurate, because each read costs too much.};
+
+%================ card 2: same harness, opposite effects ================
+\node[card] (c2) at (8.85,0) {};
+\node[head] at (8.85,2.55) {2.\ One harness, opposite effects};
+\node[sub, text width=5.5cm] at (8.85,2.1) {accuracy: standard $\to$ failure-driven};
+% scale: y = (acc-60)/40 * 2.6 - 1.0  (60% at -1.0, 100% at 1.6)
+\foreach \x/\m/\a/\b/\c/\d in {7.3/Haiku/65/85/corange/+20, 8.85/Sonnet/90/75/cblue/$-$15, 10.4/Opus/75/62/cgreen/$-$13} {
+  \pgfmathsetmacro{\ya}{(\a-60)/40*2.6-1.0}
+  \pgfmathsetmacro{\yb}{(\b-60)/40*2.6-1.0}
+  \draw[\c!35, line width=7pt] (\x,\ya) -- (\x,\yb);
+  \draw[->, \c, line width=1.6pt] (\x,\ya) -- (\x,\yb);
+  \fill[white, draw=\c, line width=1pt] (\x,\ya) circle (0.09);
+  \node[font=\bfseries\large, text=cink] at (\x+0.02,{max(\ya,\yb)+0.38}) {\d};
+  \node[font=\scriptsize\bfseries, text=cink] at (\x,-1.32) {\m};
+}
+\node[sub] at (8.85,-2.05) {The components that fix the cheap model's bookkeeping slow the strong models down.};
+
+%================ card 3: one sentence ================
+\node[card] (c3) at (14.85,0) {};
+\node[head] at (14.85,2.55) {3.\ One sentence made agents quit};
+\node[sub] at (14.85,2.1) {Sonnet, failure-driven harness};
+\node[draw=cyellow, fill=cyellow!15, rounded corners=4pt, font=\scriptsize\ttfamily, align=center, inner sep=4pt]
+  (bub) at (14.85,1.25) {[Budget: \$0.190 of \$0.30 remaining;\\ \ldots{} about 23 more steps. \ldots]};
+\draw[cyellow, fill=cyellow!15] ([xshift=-6pt]bub.south) -- ([xshift=0pt]bub.south |- 0,0.72) -- ([xshift=6pt]bub.south);
+% documents opened: with note 21, without 44 (averages over 44 paired tasks)
+\node[font=\scriptsize\bfseries, text=corange, anchor=west] at (12.3,0.32) {with the step count};
+\foreach \i in {0,...,20} { \node[doc=corange] at ({12.42+0.2*mod(\i,22)},{-0.05-0.3*floor(\i/22)}) {}; }
+\node[font=\bfseries\small, text=cink, anchor=west] at (16.7,-0.05) {21};
+\node[font=\scriptsize\bfseries, text=cblue, anchor=west] at (12.3,-0.52) {without it};
+\foreach \i in {0,...,43} { \node[doc=cblue] at ({12.42+0.2*mod(\i,22)},{-0.9-0.3*floor(\i/22)}) {}; }
+\node[font=\bfseries\small, text=cink, anchor=west] at (16.7,-1.05) {44};
+\node[sub] at (14.85,-2.05) {Documents opened per task (average). Told how many steps were left, the strong model stopped reading early.};
+
+%================ banner ================
+\node[font=\small, text=cink] at (8.85,-3.35) {\textbf{No harness fits all:} match the harness to the failure modes of the model it wraps.};
+\end{tikzpicture}

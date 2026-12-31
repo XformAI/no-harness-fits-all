@@ -1,0 +1,651 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage[colorlinks,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{enumitem}
+\raggedbottom
+\usepackage{placeins}
+% let several wide figures share a page instead of drifting to the end
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+
+% Palette shared with the data figures.
+\definecolor{cblue}{HTML}{257DE0}
+\definecolor{corange}{HTML}{F47230}
+\definecolor{cgreen}{HTML}{00B894}
+\definecolor{cyellow}{HTML}{F2A600}
+\definecolor{cink}{HTML}{1F2328}
+\definecolor{cmuted}{HTML}{6E7781}
+
+% Placeholders for missing details (remove before submission).
+\newcommand{\docpath}[1]{{\ttfamily\color{cmuted}#1}}
+\newcommand{\pending}[1]{\textcolor{red}{[#1]}}
+
+\hypersetup{pdftitle={No Harness Fits All: Budgeted LLM Agents, Team Structure, and Model-Matched Scaffolding}}
+
+\begin{document}
+
+\twocolumn[{%
+  \begin{center}
+    {\LARGE\bfseries No Harness Fits All:\\[2pt]
+    \Large Budgeted LLM Agents, Team Structure, and Model-Matched Scaffolding\par}
+    \vspace{10pt}
+    {\large
+    \begin{tabular}{c@{\hspace{3em}}c}
+      \textbf{Jigyansha Jeevan Rout} & \textbf{Amlan Anurag}\\
+      XformAI & XformAI\\
+      \small\texttt{jigyanshajeevan@gmail.com} & \small\texttt{anuragamlan41@gmail.com}
+    \end{tabular}\par}
+    \vspace{10pt}
+    \resizebox{0.97\textwidth}{!}{\input{figures/hero.tex}}
+    \captionof{figure}{\textbf{Three findings at a fixed dollar budget per task.} (1) Team composition matters more
+    than model strength (Experiment 1, 96 runs per setup). (2) A harness built from observed failures lifts the cheap
+    model but lowers the strong ones (held-out tasks, 48 paired runs per model). (3) The cause for strong models is a
+    single budget message: told how many steps remain, Sonnet opens half as many documents (44 paired tasks).}
+    \label{fig:hero}
+    \vspace{6pt}
+    \begin{minipage}{0.86\textwidth}
+      \small\noindent\textbf{Abstract.} Practitioners building LLM agents must choose which models to use, whether to split work
+across a team, and how to build the \emph{harness}: the tools, feedback and control loop around the
+model. We study all three at a \emph{fixed dollar budget per task}, on procedurally generated
+document-analysis tasks (up to 396 documents, about 71K tokens) whose answers require applying
+corrections, handovers, relocations and a currency policy, so shortcut answers are always wrong.
+Across 1{,}530 graded runs on three frontier models we find:
+(1)~\textbf{Team composition matters more than model strength.} At equal budget, a strong lead with
+cheap helpers was the most accurate setup (82\%) and the strongest model in every role the least
+accurate (28\%), because each read costs too much. On large corpora a single cheap agent beat a
+single strong one (100\% vs.\ 75\%, $p<0.001$): the strong model trusts search snippets instead of
+reading.
+(2)~\textbf{Most harness settings matter less than expected.} In a one-at-a-time ablation of ten
+settings, none significantly improved accuracy, while automatic context clearing ($96\%\to62\%$) and
+serialized tool calls ($96\%\to50\%$) hurt.
+(3)~\textbf{A harness built from observed failures helps the model it was designed for and hurts
+the others.} On held-out tasks, a failure-driven harness (coverage tracking, a fact ledger with an
+exact calculator, budget pacing, a pre-submission check) raised the cheapest model from 65\% to 85\%
+($p=0.013$), near the best team at about a quarter of the cost, but lowered the stronger models'
+accuracy. An ablation traces this to the pacing message: removing it restores their reading and
+part of the lost accuracy. Harnesses should be matched to the failure modes of the model they wrap;
+there is no single best harness. We release the task generator, harness, and all run transcripts at \url{https://github.com/XformAI/no-harness-fits-all}.
+    \end{minipage}
+    \vspace{14pt}
+  \end{center}
+}]
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+\begin{figure*}[tp]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/architecture.tex}}
+  \caption{Study overview. \textbf{(a)} Each task is a generated document store whose correct answer
+  requires applying the year's corrections and changes; the agent works through a harness of tools,
+  and every model call is charged to a per-task dollar budget with a hard stop.
+  \textbf{(b)} Experiment~1 compares single agents with an Opus lead that delegates to helpers; lead and
+  helpers draw on the same budget. \textbf{(c)} Experiment~3's harness adds one component for each
+  failure observed in Experiments~1--2.}
+  \label{fig:overview}
+\end{figure*}
+
+LLM agents are increasingly deployed as systems: a model, a set of tools, a control loop, and
+often several cooperating agents. Each component costs money at inference time, and real
+deployments operate under a cost ceiling. Yet most agent evaluations report accuracy with cost as
+an afterthought \citep{kapoor2024agents}, scale the number of agents without holding compute
+fixed \citep{li2024more}, or change the model and the scaffolding at the same time.
+
+We ask three questions, each at a \emph{fixed dollar budget per task}:
+\begin{enumerate}
+  \item \textbf{Team structure.} Given the same budget, is a single agent or a lead agent with
+        helpers more accurate, and which models should fill each role? (Experiment~1)
+  \item \textbf{Harness settings.} How much do standard harness choices (search, reading granularity,
+        context management, budget visibility, parallel tool calls, effort, self-check prompts)
+        change accuracy and cost? (Experiment~2)
+  \item \textbf{Failure-driven harness.} If we design harness components to fix the specific
+        failures observed in Experiments~1--2, do they help on held-out tasks, and for which
+        models? (Experiment~3)
+\end{enumerate}
+
+Our tasks are synthetic but adversarial by construction: every task's gold answer differs from the
+answer obtained by ignoring the year's corrections and changes, so an agent cannot succeed by
+skimming. Because tasks are generated deterministically from a seed, we pair every comparison by
+task and test with exact McNemar tests.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A budget-matched comparison of single agents and lead+helper teams across three model
+        tiers and four budgets (576 runs), showing that the most accurate team pairs a strong
+        lead with cheap helpers, and that ``strongest model everywhere'' is the least accurate setup.
+  \item A one-factor-at-a-time harness ablation (528 runs) showing that most common settings are
+        neutral while context clearing and serialized tool calls are significantly harmful.
+  \item A failure-driven harness evaluated on held-out tasks (336 runs plus a 90-run ablation)
+        whose effect reverses sign with model strength, which we trace to changes in reading and
+        stopping behaviour.
+  \item An open task generator, harness, and complete transcripts of every run.
+\end{itemize}
+
+%=====================================================================
+\section{Related work}
+%=====================================================================
+
+\paragraph{Agent loops and tool use.} ReAct \citep{yao2023react} established the
+reason--act loop that our harness follows; Reflexion \citep{shinn2023reflexion} adds
+self-critique, which we test in its simplest form as a pre-submission check.
+SWE-agent \citep{yang2024sweagent} showed that the \emph{agent--computer interface}, i.e.\ the
+design of tools and their feedback, strongly affects agent performance. Our Experiments~2--3 study the
+same question for document analysis under a cost budget.
+
+\paragraph{Multi-agent systems.} Frameworks such as AutoGen \citep{wu2023autogen} and MetaGPT
+\citep{hong2024metagpt} organize several LLM agents into roles; orchestrator--worker designs
+are used in production research agents \citep{anthropic2025multiagent}. \citet{li2024more} find
+that accuracy can scale with the number of agents, but without matching compute.
+\citet{cemri2025multiagent} catalogue how multi-agent systems fail. We contribute a
+budget-matched comparison that includes heterogeneous teams.
+
+\paragraph{Cost-aware evaluation and long context.} \citet{kapoor2024agents} argue that
+agent benchmarks must report cost alongside accuracy; we make cost the controlled variable.
+Long-context models are known to under-use information in the middle of their context
+\citep{liu2024lost}, which motivates harness features such as context clearing and note-taking;
+we find that clearing hurts in our setting.
+
+%=====================================================================
+\section{Setup}
+%=====================================================================
+
+\subsection{Tasks}
+Each task is a virtual company document store (people, projects, monthly finance reports, memos,
+notes) generated from a seed. Over the simulated year, facts change: correction memos amend
+monthly figures, and some corrections are later superseded; project leads hand over; staff relocate
+between offices; some departments report in EUR and a policy memo fixes the conversion rate.
+\texttt{people/} and \texttt{projects/} files describe only the January state.
+Questions ask for year-end state, for example the total corrected USD spend of all projects whose
+lead was based in a given city on 31 December. There are four question types
+(city spend, over-budget count, top lead, top project's city). We use two sizes:
+\textbf{hard-large} (48 projects, 70 employees, 267 documents, about 46K tokens) and
+\textbf{hard-xl} (80 projects, 110 employees, 36 corrections of which 12 are superseded, 20 handovers,
+20 relocations, 396 documents, about 71K tokens). Generation rejects any task whose gold answer
+equals the \emph{naive} answer (corrections, handovers and relocations ignored), so shortcuts fail. Figure~\ref{fig:anatomy} shows excerpts from one task.
+
+\begin{figure*}[tp]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/task_anatomy.tex}}
+  \caption{Anatomy of one held-out task (hard-large, seed 1000), with verbatim excerpts. A monthly figure is corrected
+  and then corrected again; a project lead changes and a person moves office during the year; some departments report
+  in euros; forecasts and draft notes are distractors. Only an agent that finds and applies all of these reaches the
+  correct answer. Appendix~\ref{app:tasks} lists all four question types.}
+  \label{fig:anatomy}
+\end{figure*}
+
+\paragraph{Grading.} Dollar answers are correct within $\max(\$1, 0.05\%)$; counts must match
+exactly; names must contain the gold name and no competing name. All runs are re-graded from stored
+answers.
+
+\subsection{Agents and harness}
+All agents use the same manual tool loop over the Claude Messages API with three read-only tools
+(\texttt{list\_files}, \texttt{read\_file}, \texttt{search} returning up to 40 matching lines) and
+\texttt{submit\_answer}. Leads additionally have \texttt{delegate}, which starts a helper with the
+same read-only tools and no access to the lead's conversation; parallel delegate calls run
+concurrently. Models are \texttt{claude-opus-5-5} (Opus), \texttt{claude-sonnet-5-5} (Sonnet) and
+\texttt{claude-haiku-5-5} (Haiku), with adaptive thinking at medium effort and prompt caching.
+Prices per million input/output tokens are \$4/\$20, \$2/\$10 and \$0.10/\$0.50.
+
+\paragraph{Budget.} Every run has one dollar budget shared by the lead and all helpers, computed
+from token usage after every call. The agent sees the amount used after each tool call; the run
+fails if the budget is exhausted before submission. Leads are limited to 60 turns (40 in Experiment~1)
+and helpers to 20.
+
+\subsection{Statistics}
+Each condition runs the same tasks, so we compare conditions with two-sided exact McNemar tests on
+paired outcomes and report Wilson 95\% intervals. Running the identical baseline in two experiments
+gave 23/24 vs.\ 23/24 (Sonnet) and 17/24 vs.\ 19/24 (Haiku), so differences of about two tasks in
+24 are within run-to-run noise.
+
+%=====================================================================
+\section{Experiment 1: single agents vs.\ teams at equal budget}
+%=====================================================================
+
+\paragraph{Design.} Six setups: single Opus, single Sonnet, single Haiku, and an Opus lead with
+Opus, Sonnet or Haiku helpers. Budgets \$0.15, \$0.30, \$0.50 and \$0.75; 12 tasks per size;
+576 runs (\$156).
+
+\begin{figure*}[tp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/0_accuracy_vs_budget.png}
+  \caption{Experiment 1. Accuracy as a function of the per-task dollar budget, for single agents and
+  Opus-led teams, on hard-large and hard-xl tasks (12 tasks per point).}
+  \label{fig:exp1}
+\end{figure*}
+
+\begin{table}[t]
+  \centering\small
+  \begin{tabular}{lrr}
+    \toprule
+    Setup & Acc. & \$/solved \\
+    \midrule
+    Opus lead + Haiku helpers & \textbf{82\%} & \$0.32 \\
+    Single Sonnet & 80\% & \$0.27 \\
+    Single Haiku & 73\% & \textbf{\$0.04} \\
+    Single Opus & 64\% & \$0.45 \\
+    Opus lead + Sonnet helpers & 36\% & \$1.09 \\
+    Opus lead + Opus helpers & 28\% & \$1.58 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Experiment 1, pooled over both sizes and four budgets (96 runs per setup).}
+  \label{tab:exp1}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:exp1} and Figure~\ref{fig:exp1} summarize the results.
+\begin{itemize}
+  \item \textbf{Strong lead, cheap helpers wins.} Opus+Haiku is the most accurate setup. On
+        hard-xl it beats single Opus (81\% vs.\ 52\%, 15 vs.\ 1 discordant tasks, $p=0.0005$)
+        and single Haiku (81\% vs.\ 46\%, $p=0.0009$).
+  \item \textbf{Strongest model everywhere is worst.} Opus+Opus solves 28\% and exhausts its budget in
+        46 of 96 runs; single Opus beats it ($p<0.001$). Teams do not waste money on duplicate
+        work (3--7\% of reads are repeated); each read by an expensive helper simply costs too much.
+  \item \textbf{A cheap model can beat a strong one.} On hard-large, single Haiku beats single Opus
+        (100\% vs.\ 75\%, $p=0.0005$). Single Opus opens about 12 documents per hard-xl task and
+        relies on search snippets, while single Haiku opens about 127 and the Opus+Haiku team about 111.
+  \item \textbf{Strong models guess under tight budgets.} At \$0.15, single Opus solves 8\% of
+        hard-xl tasks: it answers early rather than run out.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/5_team_cost_split_xl.png}
+  \caption{Where team budgets go (Experiment 1, hard-xl, \$0.75 budget): mean cost per run of the Opus lead and of its helpers. Dotted line: the budget; runs can end slightly over it because the call that crosses the limit is still charged.}
+  \label{fig:split}
+\end{figure}
+
+%=====================================================================
+\section{Experiment 2: harness settings}
+%=====================================================================
+
+\paragraph{Design.} Starting from the Experiment~1 single-agent harness (the baseline), we change one
+setting at a time for Sonnet and Haiku (Opus excluded for cost) at a \$0.75 budget on 12 hard-large
+and 12 hard-xl tasks: no search tool; paged reading (50 lines per call); batch reading (several files
+per call); server-side context clearing of old tool results (triggered at 20K input tokens, keeping
+the last 4); context clearing with a persistent notes tool; budget hidden; one tool call per turn;
+effort low; effort high; and a self-check instruction before submitting. That is 22 conditions and
+528 runs (\$96).
+
+\begin{figure*}[tp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/6_exp2_harness.png}
+  \caption{Experiment 2. Accuracy (with Wilson 95\% intervals) and cost relative to the baseline for
+  each harness variant; 24 paired tasks per point. $p$-values are exact McNemar tests against the
+  baseline, shown where $p<0.05$.}
+  \label{fig:exp2}
+\end{figure*}
+
+\paragraph{Results (Figure~\ref{fig:exp2}).}
+\begin{itemize}
+  \item \textbf{Most settings are neutral.} Eight of ten variants change accuracy by at most two tasks
+        out of 24 for both models, which is within run-to-run noise. Batch reading (23\% cheaper) and
+        low effort (17\% cheaper) reduce Sonnet's cost with no loss.
+  \item \textbf{Context clearing hurts.} Sonnet drops from 96\% to 62\% ($p=0.021$) and costs 42\% more:
+        once tool results are cleared, it re-reads documents or loses figures. A notes tool recovers
+        part of the loss (79\%). For Haiku, clearing makes runs 2.9$\times$ more expensive without
+        improving accuracy.
+  \item \textbf{Serialized tool calls hurt.} With one tool call per turn, Sonnet falls to 50\%
+        ($p=0.001$) and Haiku to 8\% ($p<0.001$). Most of these runs reach the turn limit (11/24 and
+        22/24), so the effect is that, under a fixed step limit, parallel tool calls are what allow
+        an agent to cover a large corpus.
+  \item \textbf{Haiku sometimes stops without answering} (5/24 baseline runs end without a
+        submission), a failure that the variants without search eliminated.
+\end{itemize}
+
+%=====================================================================
+\section{Experiment 3: a failure-driven harness}
+%=====================================================================
+
+\paragraph{Design.} From the failures above we built four components, each aimed at one observed
+failure:
+\begin{itemize}
+  \item \textbf{Coverage tracker} (strong models rely on search snippets): after each tool call the
+        agent sees how many documents it has opened in each folder, with a hint that snippets can
+        miss corrections.
+  \item \textbf{Fact ledger and calculator} (cheap models read everything but mis-add):
+        \texttt{record\_fact} stores a labelled value with its source, \texttt{list\_facts} returns
+        matching facts with their total, and \texttt{calculate} evaluates arithmetic exactly.
+  \item \textbf{Budget pacing} (strong models guess when told to ``finish now''): the budget note
+        reports money remaining and the estimated number of remaining steps at the current average
+        cost, with no finish-now alarm.
+  \item \textbf{Submit check} (missed corrections): the first \texttt{submit\_answer} is not
+        accepted; the agent must list the corrections, handovers, relocations and conversions it
+        applied, and its second submission is final.
+\end{itemize}
+We compare each model with the baseline and the new harness (``v3'') plus the Experiment~1 winner
+(Opus+Haiku) on \emph{held-out} tasks (seeds $\geq 1000$, never used during design), at \$0.30 and
+\$0.75, 12 tasks per size: 336 runs (\$75). A 7-run pilot found one bug, the agent pasting its checklist
+into the answer field, which we fixed by changing the check's wording before the main run.
+
+\begin{figure*}[tp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/7_exp3_harness.png}
+  \caption{Experiment 3 on held-out tasks. Each row is 24 paired tasks. Open circles: baseline
+  harness; filled: failure-driven harness; vertical bars: the Opus lead + Haiku helpers team.}
+  \label{fig:exp3}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering\small
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Model & Baseline & v3 & v3 wins / losses & $p$ & Docs opened (baseline $\to$ v3) \\
+    \midrule
+    Haiku  & 65\% & \textbf{85\%} & 12 / 2 & 0.013 & 129 $\to$ 142 \\
+    Sonnet & 90\% & 75\% & 2 / 9 & 0.065 & 48 $\to$ 22 \\
+    Opus   & 75\% & 62\% & 3 / 9 & 0.146 & 15 $\to$ 5 \\
+    \midrule
+    Opus+Haiku team & 94\% & -- & -- & -- & 84 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Experiment 3, pooled over sizes and budgets (48 paired runs per model).}
+  \label{tab:exp3}
+\end{table*}
+
+\paragraph{Results (Figures~\ref{fig:exp3} and~\ref{fig:teaser}, Table~\ref{tab:exp3}).}
+\begin{itemize}
+  \item \textbf{The harness lifts the cheap model.} Haiku improves from 65\% to 85\% ($p=0.013$),
+        and from 46\% to 75\% on hard-xl ($p=0.039$). At \$0.75 it reaches 92\% against the team's
+        100\% (difference not significant over all runs, $p=0.29$) at \$0.08 per solved task, against
+        the team's \$0.30. Haiku uses the ledger heavily (about 40 facts per task) and fails to submit
+        less often (6 runs to 3).
+  \item \textbf{It hurts the strong models.} Sonnet drops from 83\% to 54\% at \$0.30
+        ($p=0.039$) and is unchanged at \$0.75; Opus drops from 79\% to 50\% on hard-xl ($p=0.039$).
+        Both open fewer documents under v3 and almost never use the ledger. At \$0.30, Sonnet stops after
+        using 46\% of its budget under v3, against 74\% under the baseline.
+  \item \textbf{The submit check is safe.} Comparing first and final submissions, it fixed 3 Haiku
+        answers and 1 Sonnet answer and never turned a correct answer into a wrong one.
+  \item \textbf{Experiment 1 replicates on held-out tasks.} The Opus+Haiku team is again the most
+        accurate setup (94\%) and beats single Opus ($p=0.023$).
+  \item \textbf{The harness changes \emph{how} models fail} (Figure~\ref{fig:failures}). For Haiku it removes
+        most wrong answers (19\% to 4\% of runs) and halves runs that end without an answer. For Sonnet and Opus
+        the extra failures under v3 are wrong answers (Sonnet 6\% to 17\%, Opus 19\% to 29\%); removing pacing
+        turns some of Sonnet's back into correct answers but makes more runs exhaust the budget.
+\end{itemize}
+
+\begin{figure*}[tp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/failure_modes.png}
+  \caption{How each setup's runs end on the held-out tasks (Experiments 3 and 3b; 44--48 runs per bar). A
+  shortcut answer equals the answer obtained by ignoring corrections, handovers and relocations; a near miss is
+  within 2\% of the correct dollar figure or one away from the correct count.}
+  \label{fig:failures}
+\end{figure*}
+
+\begin{figure*}[tp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{figures/teaser.png}
+  \caption{\textbf{One harness, opposite effects.} On 24 held-out tasks at two budgets (48 paired runs per model),
+  the failure-driven harness lifts the cheap model by 20 points but lowers the stronger models' accuracy (left).
+  With it, Haiku comes close to the best multi-agent team at $3.7\times$ lower cost per solved task (right). Open
+  markers: standard harness.}
+  \label{fig:teaser}
+\end{figure*}
+
+\paragraph{Ablation: is pacing responsible?} To find which component hurts the strong models, we
+re-ran Sonnet and Opus with v3 \emph{minus} the pacing message (the budget note reverts to the
+baseline's ``amount used'' form) on the same held-out tasks. The \$30 spending cap stopped 5 of 96 planned runs and
+one run failed with a connection error, so Table~\ref{tab:nopace} pairs the 44 task--budget cells completed by
+every condition.
+
+\begin{table}[t]
+  \centering\small
+  \begin{tabular}{llrrr}
+    \toprule
+    Model & Harness & Acc. & Docs & Budget used$^\dagger$ \\
+    \midrule
+    Sonnet & baseline & 89\% & 44 & 69\% \\
+           & v3 & 75\% & 21 & 48\% \\
+           & v3 $-$ pacing & 84\% & 44 & 78\% \\
+    \midrule
+    Opus & baseline & 77\% & 14 & 71\% \\
+         & v3 & 64\% & 5 & 81\% \\
+         & v3 $-$ pacing & 66\% & 11 & 75\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Pacing ablation on 44 paired held-out task--budget cells per row. Docs: documents opened per run. $^\dagger$Share of the budget spent at \$0.30.}
+  \label{tab:nopace}
+\end{table}
+
+Removing pacing restores the strong models' reading: Sonnet opens as many documents as with
+the baseline (44 vs.\ 21 under v3) and, at \$0.30, spends 78\% of its budget instead of 48\%. Opus
+opens 11 documents instead of 5. Accuracy recovers part of the way (Sonnet 75\%$\to$84\%, Opus
+64\%$\to$66\%), but none of these accuracy differences is significant with 44 pairs
+(e.g.\ Sonnet v3 vs.\ v3 without pacing: 6 vs.\ 2 discordant, $p=0.29$). Without pacing, runs
+also exhaust the budget more often (Sonnet: 4 of 22 at \$0.30). We conclude that the pacing message
+\emph{causes} the behavioural change (strong models read ``about $N$ steps left'' as a signal to stop
+reading), while the remaining components cost the strong models little. Figure~\ref{fig:trace} shows one
+held-out task where this happens.
+
+\begin{figure*}[tp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/early_stop_trace.png}
+  \caption{One held-out task (hard-large, seed 1010, \$0.30 budget), three Sonnet runs. With the pacing message,
+  Sonnet answers after opening 6 documents while the message still estimates about 23 more steps, leaving
+  most of its budget unspent, and is wrong. With pacing removed it opens 22 documents and is correct, as is the
+  standard harness. Only the budget message differs between the orange and blue runs.}
+  \label{fig:trace}
+\end{figure*}
+
+%=====================================================================
+\section{Discussion}
+%=====================================================================
+
+\begin{figure*}[tp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/reading_vs_accuracy.png}
+  \caption{Reading predicts accuracy for strong models only. Each point is one setup (model, harness and budget)
+  from Experiments 1--3b, pooled over its 24 tasks; grey points are the other models. Across setups, the share of
+  documents an agent opens predicts its accuracy for Opus and Sonnet (Spearman rank correlation 0.93 and 0.83) but
+  not for Haiku (0.08), which already reads 14--65\% of the corpus and fails for other reasons.}
+  \label{fig:reading}
+\end{figure*}
+
+\paragraph{Reading is the bottleneck for strong models, not for cheap ones.} Pooling every single-agent setup
+across our experiments (Figure~\ref{fig:reading}), how much of the corpus Opus or Sonnet opens almost fully orders
+their accuracy (rank correlations 0.93 and 0.83): they fail by \emph{not reading}, trusting search snippets
+instead. Haiku reads a large share of the corpus in every setup, and its accuracy does not follow reading (0.08):
+it fails afterwards, in bookkeeping. Design choices that cut reading (expensive helpers, cleared context,
+serialized calls, a step-count budget message) therefore hurt strong models most.
+
+\paragraph{Harnesses are model-specific.} The same four components that lift Haiku by 20 points
+lower the stronger models' accuracy. Haiku's failures are bookkeeping failures, which external
+memory and exact arithmetic fix; the strong models' failures are coverage failures, which a step-count budget message makes
+worse: told how many steps remain, they stop reading early, and the ablation confirms this
+(Figure~\ref{fig:trace}). The same message is harmless or helpful for Haiku, which reads extensively
+regardless. A harness should therefore be designed, and evaluated, for the model it will wrap.
+
+\paragraph{Practical guidance.} (i) If you use a team, put the expensive model in the lead role only.
+(ii) Keep parallel tool calls and avoid automatic context clearing on tasks that need many facts kept
+at once. (iii) For cheap models, add a fact ledger, a calculator and a pre-submission check.
+(iv) Avoid step-count budget messages for strong models; they cause early stopping. (v) Do not assume a harness that helps one model helps another; re-evaluate it.
+
+%=====================================================================
+\section{Limitations}
+%=====================================================================
+Our tasks are synthetic, from one domain (corporate document analysis), and use one model family;
+results may differ for other domains and providers. Each cell has 24 paired tasks, enough to detect
+large effects but not small ones. The models' adaptive thinking cannot be fully disabled, so
+``effort'' is a coarse control. Budgets are computed from public list prices at the time of the
+experiments. Experiment~2 excluded Opus for cost.
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+At a fixed budget, the best agent system pairs a strong lead with cheap helpers; most harness
+settings matter little, but clearing context or serializing tool calls is harmful; and a harness
+designed from observed failures can bring a cheap model close to the best team at a fraction of
+its cost, while hurting stronger models. Agent design is a matching problem between the model's
+failure modes and the scaffolding around it.
+
+\paragraph{Reproducibility.} The task generator, harness, experiment configurations, analysis
+scripts and the transcripts of all runs are released at \url{https://github.com/XformAI/no-harness-fits-all}.
+
+\FloatBarrier
+\section*{Acknowledgments}
+We thank Anthropic for their generous support under the Claude startup plan.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\onecolumn
+
+\section{Example tasks}
+\label{app:tasks}
+
+Every task is generated from a size and a seed; the same seed always produces the same documents, question and
+answer. Experiments~1 and~2 use seeds 0--11 of each size; Experiments~3 and~3b use the held-out seeds 1000--1011.
+Figure~\ref{fig:anatomy} shows excerpts from one task. The question type cycles with the seed; Table~\ref{tab:qtypes}
+gives the full text of each type with the answers for four held-out hard-large tasks.
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabular}{>{\raggedright}p{2.5cm}p{9.2cm}>{\raggedright}p{2.0cm}>{\raggedright\arraybackslash}p{2.0cm}}
+    \toprule
+    Type (seed) & Question & Correct & Shortcut \\
+    \midrule
+    City spend (1000) & What was the total actual 2026 spend in US dollars (all twelve months, after applying every
+      published correction and the company's currency policy) across all projects whose project lead as of
+      31~December 2026 was based in the Lisbon office as of 31~December 2026? Answer in whole US dollars.
+      & \$3,368,930 & \$3,691,113 \\
+    Over-budget count (1001) & How many projects had a total actual 2026 spend in US dollars (all twelve months, after
+      applying every published correction and the company's currency policy) greater than their approved 2026
+      budget? Answer with a single number. & 28 & 29 \\
+    Top lead (1002) & Considering each project's lead as of 31~December 2026, which person leads the projects with the
+      largest combined total actual 2026 spend in US dollars (all twelve months, after applying every published
+      correction and the company's currency policy)? Answer with the person's full name. & Hiro Tanaka & Esme Brennan \\
+    Top project's city (1003) & Find the project with the highest total actual 2026 spend in US dollars (all twelve
+      months, after applying every published correction and the company's currency policy). In which office was its
+      project lead as of 31~December 2026 based, as of 31~December 2026? Answer with the city name. & Osaka & Austin \\
+    \bottomrule
+  \end{tabular}
+  \caption{The four question types, with the correct and shortcut answers of held-out hard-large tasks 1000--1003.
+  The shortcut answer uses reported figures and January leads and offices; generation guarantees it is wrong.}
+  \label{tab:qtypes}
+\end{table}
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabular}{lrr}
+    \toprule
+    & hard-large & hard-xl \\
+    \midrule
+    Departments (of which report in EUR) & 6 (2) & 6 (3) \\
+    Projects / employees / office cities & 48 / 70 / 6 & 80 / 110 / 7 \\
+    Monthly finance reports & 72 & 72 \\
+    Correction notices (of which later superseded) & 20 (6) & 36 (12) \\
+    Leadership handovers / office relocations & 10 / 10 & 20 / 20 \\
+    Distractor documents (draft planning notes, office updates)$^\ast$ & 30 & 45 \\
+    Total documents / approximate tokens & 267 / 46K & 396 / 71K \\
+    \bottomrule
+  \end{tabular}
+  \caption{Task generator settings for the two sizes used in the paper. $^\ast$Finance reports also contain next-month forecasts, which are not actuals.}
+  \label{tab:sizes}
+\end{table}
+
+\section{Prompts and harness messages}
+\label{app:prompts}
+
+\paragraph{Single-agent system prompt.}
+\begin{quote}\small
+You are an analyst. You have read-only access to a company's internal document store (a virtual file system with
+folders such as people/, projects/, finance/, memos/ and notes/). Use only these documents. Documents may contain
+forecasts, draft planning figures and later correction notices: use actual figures and apply every published
+correction.\\[3pt]
+When you are confident, call submit\_answer with only the final answer (a number in whole US dollars, a count, or a
+name). You have a fixed dollar budget for this task and the amount used is reported after each tool call. If the
+budget runs out before you submit, the task fails.
+\end{quote}
+
+\paragraph{Lead agent.} The single-agent prompt, followed by:
+\begin{quote}\small
+You can also hand subtasks to helper agents with the delegate tool. Each helper runs on \{worker\_model\}, has the same
+read-only tools, starts with no knowledge of this conversation, and returns a written report. Several delegate calls
+made in the same turn run in parallel. Helper usage is charged to your budget. Delegate when you judge it helps; you
+can also read documents yourself.
+\end{quote}
+
+\paragraph{Helper agent.}
+\begin{quote}\small
+You are a helper agent. [Same document-store paragraph as above.] Complete the subtask you are given using the tools,
+then reply with a concise report: exact figures, the file each came from, and any corrections you applied. You share
+a dollar budget with the agent that sent you; the amount used is reported after each tool call.
+\end{quote}
+
+\paragraph{Budget messages} (appended to every tool result; examples for a \$0.30 budget).
+\begin{itemize}
+  \item Standard (Experiments 1--2 and the baseline): \texttt{[Budget: \$0.120 of \$0.30 used]}; once 85\% is used,
+        the message adds \texttt{Budget almost exhausted: finish now.}
+  \item Pacing (failure-driven harness): \texttt{[Budget: \$0.180 of \$0.30 remaining; at your average \$0.015 per
+        step that is about 12 more steps. Plan your remaining work to fit.]}
+\end{itemize}
+
+\paragraph{Failure-driven harness additions.}
+\begin{itemize}
+  \item Coverage tracker, in the system prompt: \emph{``After each tool call you will see how many documents in each
+        folder you have opened. Search snippets can miss corrections and changes; open the documents your answer
+        depends on.''} After each tool call: \texttt{[Opened so far: finance 12/72, memos 9/57, \ldots]}.
+  \item Fact ledger, in the system prompt: \emph{``Keep every figure you will need in the fact ledger (record\_fact), one
+        fact per project and month, already corrected. Use list\_facts and calculate for totals and conversions
+        instead of mental arithmetic.''}
+  \item Submit check, returned for the first submission: \emph{``Not accepted yet. Before your answer is accepted, write
+        out in your reply (not in the answer field): (1) every correction notice you applied, including later notices
+        that supersede earlier ones; (2) every leadership change and office move that affects the answer; (3) any
+        currency conversion. If anything is missing, fix your answer. Then call submit\_answer again with only the
+        final answer (a bare number or name, no explanation); the next submission is final.''} The words ``in your
+        reply (not in the answer field)'' and ``(a bare number or name, no explanation)'' were added after the pilot
+        (Section~6).
+\end{itemize}
+
+\paragraph{Experiment 2 variants.} The self-check variant appends \emph{``Before you submit, verify your answer:
+re-check that you applied every correction notice (including later notices that supersede earlier ones), every
+leadership change and office move, and the currency policy.''} The context-clearing-with-notes variant adds
+\texttt{write\_note}/\texttt{read\_notes} tools and \emph{``Old tool results may be removed from your context
+automatically to save space. Use write\_note to keep any facts and figures you will need later.''}
+
+\section{Experiment configurations and cost}
+\label{app:configs}
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabular}{lllllrr}
+    \toprule
+    Experiment & Setups & Seeds & Budgets (\$) & Lead turns & Runs & Cost \\
+    \midrule
+    1. Teams & 6 (3 single, 3 teams) & 0--11 & 0.15, 0.30, 0.50, 0.75 & 40 & 576 & \$156.39 \\
+    2. Harness settings & 22 (2 models $\times$ 11) & 0--11 & 0.75 & 60 & 528 & \$96.48 \\
+    3. Failure-driven & 7 (3 models $\times$ 2 + team) & 1000--1011 & 0.30, 0.75 & 60 & 336 & \$75.32 \\
+    3b. No pacing & 2 (Opus, Sonnet) & 1000--1011 & 0.30, 0.75 & 60 & 91 of 96 & \$29.51 \\
+    Pilots & -- & various & -- & -- & 126 & \$27.34 \\
+    \midrule
+    Total & & & & & & \$385.04 \\
+    \bottomrule
+  \end{tabular}
+  \caption{All experiments use hard-large and hard-xl tasks (12 seeds each), medium effort and helpers limited to
+  20 turns. Experiment 3b stopped at its \$30 cap; one further run failed with a connection error.}
+  \label{tab:configs}
+\end{table}
+
+\end{document}

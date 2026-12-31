@@ -1,0 +1,80 @@
+ budget       size        condition  n   acc  k  cost  deleg  calls  budget_out  uncorrected    wall  acc_lo  acc_hi  cost_per_solve
+   0.15 hard-large  lead-opus+haiku 12 0.333  4 0.161  4.917 29.417       0.333        0.083  66.708   0.138   0.609           0.484
+   0.15 hard-large   lead-opus+opus 12 0.083  1 0.156  1.583 11.417       0.333        0.000  36.133   0.015   0.354           1.867
+   0.15 hard-large lead-opus+sonnet 12 0.083  1 0.176  2.333 13.417       0.667        0.000  37.117   0.015   0.354           2.109
+   0.15 hard-large     single-haiku 12 1.000 12 0.021  0.000 13.667       0.000        0.000  87.900   0.757   1.000           0.021
+   0.15 hard-large      single-opus 12 0.333  4 0.116  0.000  9.333       0.000        0.083  32.367   0.138   0.609           0.348
+   0.15 hard-large    single-sonnet 12 0.750  9 0.109  0.000 10.583       0.083        0.000  38.467   0.468   0.911           0.145
+   0.15    hard-xl  lead-opus+haiku 12 0.250  3 0.157  4.167 25.333       0.167        0.083  65.342   0.089   0.532           0.629
+   0.15    hard-xl   lead-opus+opus 12 0.000  0 0.166  1.417 10.333       0.250        0.083  36.933   0.000   0.243             NaN
+   0.15    hard-xl lead-opus+sonnet 12 0.000  0 0.146  1.333 10.833       0.250        0.083  37.217   0.000   0.243             NaN
+   0.15    hard-xl     single-haiku 12 0.333  4 0.031  0.000 15.000       0.000        0.000 105.600   0.138   0.609           0.092
+   0.15    hard-xl      single-opus 12 0.083  1 0.112  0.000  8.833       0.000        0.000  26.575   0.015   0.354           1.348
+   0.15    hard-xl    single-sonnet 12 0.167  2 0.103  0.000  9.833       0.000        0.083  35.408   0.047   0.448           0.620
+   0.30 hard-large  lead-opus+haiku 12 1.000 12 0.238  4.833 27.500       0.000        0.000  71.217   0.757   1.000           0.238
+   0.30 hard-large   lead-opus+opus 12 0.333  4 0.344  2.167 16.750       0.417        0.083  64.350   0.138   0.609           1.031
+   0.30 hard-large lead-opus+sonnet 12 0.250  3 0.370  3.667 19.167       0.750        0.000  59.800   0.089   0.532           1.479
+   0.30 hard-large     single-haiku 12 1.000 12 0.021  0.000 15.500       0.000        0.000  86.133   0.757   1.000           0.021
+   0.30 hard-large      single-opus 12 0.833 10 0.232  0.000 12.167       0.000        0.000  52.583   0.552   0.953           0.278
+   0.30 hard-large    single-sonnet 12 1.000 12 0.176  0.000 12.250       0.000        0.000  55.917   0.757   1.000           0.176
+   0.30    hard-xl  lead-opus+haiku 12 1.000 12 0.262  4.917 37.667       0.000        0.000  83.900   0.757   1.000           0.262
+   0.30    hard-xl   lead-opus+opus 12 0.167  2 0.362  2.667 17.333       0.667        0.000  56.017   0.047   0.448           2.172
+   0.30    hard-xl lead-opus+sonnet 12 0.167  2 0.425  3.500 21.417       0.750        0.000  67.567   0.047   0.448           2.547
+   0.30    hard-xl     single-haiku 12 0.500  6 0.038  0.000 15.750       0.000        0.083 119.233   0.254   0.746           0.076
+   0.30    hard-xl      single-opus 12 0.250  3 0.198  0.000 12.750       0.000        0.000  48.608   0.089   0.532           0.792
+   0.30    hard-xl    single-sonnet 12 0.583  7 0.253  0.000 14.000       0.083        0.000  71.958   0.320   0.807           0.434
+   0.50 hard-large  lead-opus+haiku 12 1.000 12 0.295  3.833 28.500       0.000        0.000  77.933   0.757   1.000           0.295
+   0.50 hard-large   lead-opus+opus 12 0.500  6 0.503  2.333 17.083       0.500        0.000  70.658   0.254   0.746           1.007
+   0.50 hard-large lead-opus+sonnet 12 0.500  6 0.466  3.333 22.000       0.250        0.083  76.575   0.254   0.746           0.932
+   0.50 hard-large     single-haiku 12 1.000 12 0.022  0.000 14.583       0.000        0.000  91.575   0.757   1.000           0.022
+   0.50 hard-large      single-opus 12 0.833 10 0.330  0.000 13.667       0.000        0.000  69.717   0.552   0.953           0.396
+   0.50 hard-large    single-sonnet 12 1.000 12 0.208  0.000 13.333       0.000        0.000  59.592   0.757   1.000           0.208
+   0.50    hard-xl  lead-opus+haiku 12 1.000 12 0.300  4.750 34.167       0.000        0.000  81.567   0.757   1.000           0.300
+   0.50    hard-xl   lead-opus+opus 12 0.250  3 0.632  3.750 21.833       0.750        0.000  70.167   0.089   0.532           2.530
+   0.50    hard-xl lead-opus+sonnet 12 0.250  3 0.535  4.167 23.750       0.750        0.000  68.458   0.089   0.532           2.139
+   0.50    hard-xl     single-haiku 12 0.417  5 0.039  0.000 18.167       0.000        0.000 119.142   0.193   0.680           0.094
+   0.50    hard-xl      single-opus 12 0.833 10 0.358  0.000 15.333       0.000        0.083  79.292   0.552   0.953           0.430
+   0.50    hard-xl    single-sonnet 12 1.000 12 0.303  0.000 14.000       0.000        0.000  86.900   0.757   1.000           0.303
+   0.75 hard-large  lead-opus+haiku 12 1.000 12 0.357  3.417 26.167       0.000        0.000  84.658   0.757   1.000           0.357
+   0.75 hard-large   lead-opus+opus 12 0.667  8 0.555  2.167 19.083       0.167        0.000  77.725   0.391   0.862           0.832
+   0.75 hard-large lead-opus+sonnet 12 1.000 12 0.460  2.750 21.000       0.000        0.000  77.567   0.757   1.000           0.460
+   0.75 hard-large     single-haiku 12 1.000 12 0.023  0.000 14.417       0.000        0.000  99.208   0.757   1.000           0.023
+   0.75 hard-large      single-opus 12 1.000 12 0.425  0.000 16.583       0.000        0.000  82.058   0.757   1.000           0.425
+   0.75 hard-large    single-sonnet 12 1.000 12 0.209  0.000 14.583       0.000        0.000  60.817   0.757   1.000           0.209
+   0.75    hard-xl  lead-opus+haiku 12 1.000 12 0.333  5.167 37.667       0.000        0.000  92.075   0.757   1.000           0.333
+   0.75    hard-xl   lead-opus+opus 12 0.250  3 0.826  4.333 24.417       0.750        0.000  80.908   0.089   0.532           3.304
+   0.75    hard-xl lead-opus+sonnet 12 0.667  8 0.604  3.833 24.500       0.250        0.000  85.633   0.391   0.862           0.906
+   0.75    hard-xl     single-haiku 12 0.583  7 0.037  0.000 17.667       0.000        0.000 123.133   0.320   0.807           0.063
+   0.75    hard-xl      single-opus 12 0.917 11 0.504  0.000 15.167       0.000        0.000  94.592   0.646   0.985           0.550
+   0.75    hard-xl    single-sonnet 12 0.917 11 0.335  0.000 15.583       0.000        0.000  97.950   0.646   0.985           0.366
+
+Status counts by condition:
+status            budget_exhausted  no_submit  submitted
+condition                                               
+lead-opus+haiku                  6          0         90
+lead-opus+opus                  46          0         50
+lead-opus+sonnet                44          0         52
+single-haiku                     0          9         87
+single-opus                      0          0         96
+single-sonnet                    2          0         94
+
+Paired exact McNemar tests (same task + budget):
+               a                b  n  acc_a  acc_b  a_only  b_only     p
+ lead-opus+haiku   lead-opus+opus 96  0.823  0.281      53       1 0.000
+ lead-opus+haiku lead-opus+sonnet 96  0.823  0.365      44       0 0.000
+ lead-opus+haiku     single-haiku 96  0.823  0.729      21      12 0.163
+ lead-opus+haiku      single-opus 96  0.823  0.635      21       3 0.000
+ lead-opus+haiku    single-sonnet 96  0.823  0.802      10       8 0.815
+  lead-opus+opus lead-opus+sonnet 96  0.281  0.365       5      13 0.096
+  lead-opus+opus     single-haiku 96  0.281  0.729       0      43 0.000
+  lead-opus+opus      single-opus 96  0.281  0.635       2      36 0.000
+  lead-opus+opus    single-sonnet 96  0.281  0.802       1      51 0.000
+lead-opus+sonnet     single-haiku 96  0.365  0.729       1      36 0.000
+lead-opus+sonnet      single-opus 96  0.365  0.635       1      27 0.000
+lead-opus+sonnet    single-sonnet 96  0.365  0.802       2      44 0.000
+    single-haiku      single-opus 96  0.729  0.635      20      11 0.150
+    single-haiku    single-sonnet 96  0.729  0.802      10      17 0.248
+     single-opus    single-sonnet 96  0.635  0.802       4      20 0.002
+
+Wrote results/exp1_multiagent_v2/summary.csv and figures in results/exp1_multiagent_v2/figures
+Total spend recorded: $156.39 over 576 runs

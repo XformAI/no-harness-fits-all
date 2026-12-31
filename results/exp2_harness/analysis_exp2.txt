@@ -1,0 +1,51 @@
+ model         variant  n   acc  acc_lo  acc_hi  acc_large  acc_xl  d_acc  var_wins  base_wins     p  cost  cost_ratio  cost_per_solve  calls  finished   max_ctx
+ haiku      paged-read 24 0.792   0.595   0.908      0.917   0.667  0.083         4          2 0.688 0.036       1.208           0.045 17.208     0.917 77786.667
+ haiku   budget-hidden 24 0.750   0.551   0.880      1.000   0.500  0.042         3          2 1.000 0.035       1.166           0.046 15.917     0.833 79399.208
+ haiku      effort-low 24 0.750   0.551   0.880      1.000   0.500  0.042         2          1 1.000 0.025       0.835           0.033 14.417     0.958 73147.917
+ haiku       no-search 24 0.750   0.551   0.880      1.000   0.500  0.042         1          0 1.000 0.046       1.535           0.061 14.417     1.000 93381.042
+ haiku        baseline 24 0.708   0.508   0.851      1.000   0.417  0.000         0          0 1.000 0.030       1.000           0.042 15.458     0.792 76571.792
+ haiku     effort-high 24 0.708   0.508   0.851      1.000   0.417  0.000         1          1 1.000 0.039       1.310           0.055 16.458     0.875 85693.042
+ haiku       ctx-clear 24 0.667   0.467   0.820      0.667   0.667 -0.042         4          5 1.000 0.087       2.940           0.131 29.708     0.875 54477.042
+ haiku      self-check 24 0.667   0.467   0.820      1.000   0.333 -0.042         1          2 1.000 0.030       1.018           0.045 14.667     0.875 80390.250
+ haiku      batch-read 24 0.625   0.427   0.788      0.917   0.333 -0.083         0          2 0.500 0.020       0.669           0.032 11.417     0.833 67230.375
+ haiku ctx-clear-notes 24 0.625   0.427   0.788      0.750   0.500 -0.083         3          5 0.727 0.077       2.602           0.124 28.625     1.000 53056.583
+ haiku     no-parallel 24 0.083   0.023   0.258      0.083   0.083 -0.625         0         15 0.000 0.016       0.532           0.189 59.167     0.083 30618.583
+sonnet      batch-read 24 1.000   0.862   1.000      1.000   1.000  0.042         1          0 1.000 0.227       0.771           0.227 11.000     1.000 53248.750
+sonnet   budget-hidden 24 1.000   0.862   1.000      1.000   1.000  0.042         1          0 1.000 0.313       1.064           0.313 15.958     1.000 59453.625
+sonnet     effort-high 24 1.000   0.862   1.000      1.000   1.000  0.042         1          0 1.000 0.329       1.119           0.329 15.208     1.000 60632.625
+sonnet      effort-low 24 1.000   0.862   1.000      1.000   1.000  0.042         1          0 1.000 0.245       0.832           0.245 13.875     1.000 49562.000
+sonnet       no-search 24 1.000   0.862   1.000      1.000   1.000  0.042         1          0 1.000 0.401       1.365           0.401 11.792     1.000 79974.625
+sonnet      paged-read 24 1.000   0.862   1.000      1.000   1.000  0.042         1          0 1.000 0.302       1.028           0.302 16.000     1.000 55076.083
+sonnet        baseline 24 0.958   0.798   0.993      0.917   1.000  0.000         0          0 1.000 0.294       1.000           0.307 14.792     1.000 57678.167
+sonnet      self-check 24 0.917   0.742   0.977      1.000   0.833 -0.042         1          2 1.000 0.289       0.984           0.316 15.625     1.000 55393.375
+sonnet ctx-clear-notes 24 0.792   0.595   0.908      1.000   0.583 -0.167         1          5 0.219 0.461       1.567           0.582 20.875     1.000 24483.875
+sonnet       ctx-clear 24 0.625   0.427   0.788      0.750   0.500 -0.333         1          9 0.021 0.417       1.419           0.668 21.125     1.000 22470.750
+sonnet     no-parallel 24 0.500   0.314   0.686      0.500   0.500 -0.458         0         11 0.001 0.302       1.027           0.604 50.750     0.542 43270.750
+
+status by condition:
+status                  max_turns  no_submit  refusal  submitted
+condition                                                       
+haiku:baseline                  0          5        0         19
+haiku:batch-read                0          4        0         20
+haiku:budget-hidden             0          4        0         20
+haiku:ctx-clear                 0          2        1         21
+haiku:ctx-clear-notes           0          0        0         24
+haiku:effort-high               0          3        0         21
+haiku:effort-low                0          1        0         23
+haiku:no-parallel              22          0        0          2
+haiku:no-search                 0          0        0         24
+haiku:paged-read                0          2        0         22
+haiku:self-check                0          3        0         21
+sonnet:baseline                 0          0        0         24
+sonnet:batch-read               0          0        0         24
+sonnet:budget-hidden            0          0        0         24
+sonnet:ctx-clear                0          0        0         24
+sonnet:ctx-clear-notes          0          0        0         24
+sonnet:effort-high              0          0        0         24
+sonnet:effort-low               0          0        0         24
+sonnet:no-parallel             11          0        0         13
+sonnet:no-search                0          0        0         24
+sonnet:paged-read               0          0        0         24
+sonnet:self-check               0          0        0         24
+
+total cost $96.48, runs 528

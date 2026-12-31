@@ -1,0 +1,12 @@
+0 runs already done, 7 to run; worst-case spend $5.25
+OK  opus:baseline|hard-xl-2000|b0.75         submitted        $0.238 deleg=0 calls=13 [total $0.24, 41s]
+OK  sonnet:baseline|hard-xl-2000|b0.75       submitted        $0.121 deleg=0 calls=11 [total $0.36, 42s]
+OK  haiku:baseline|hard-xl-2000|b0.75        submitted        $0.007 deleg=0 calls=9 [total $0.37, 45s]
+OK  sonnet:v3|hard-xl-2000|b0.75             submitted        $0.133 deleg=0 calls=13 [total $0.50, 47s]
+OK  opus:v3|hard-xl-2000|b0.75               submitted        $0.315 deleg=0 calls=24 [total $0.82, 65s]
+BAD haiku:v3|hard-xl-2000|b0.75              submitted        $0.020 deleg=0 calls=20 [total $0.84, 82s]
+OK  team-opus+haiku:baseline|hard-xl-2000|b0.75 submitted        $0.233 deleg=0 calls=12 [total $1.07, 94s]
+Done. This invocation spent $1.07. Results: results/exp3_failure_driven_harness_pilot/runs.jsonl
+6 runs already done, 1 to run; worst-case spend $0.75
+OK  haiku:v3|hard-xl-2000|b0.75              submitted        $0.035 deleg=0 calls=28 [total $0.04, 99s]
+Done. This invocation spent $0.04. Results: results/exp3_failure_driven_harness_pilot/runs.jsonl

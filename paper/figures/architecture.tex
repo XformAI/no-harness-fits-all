@@ -1,0 +1,59 @@
+% Overview figure (TikZ). Included from main.tex. No text widths: every line break is explicit.
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=2mm]}, line width=0.6pt,
+  box/.style={draw=#1, fill=#1!8, rounded corners=3pt, align=center, inner sep=4pt},
+  box/.default=cmuted,
+  lbl/.style={font=\scriptsize, text=cmuted, align=center, inner sep=1pt},
+  ttl/.style={font=\small\bfseries, text=cink, anchor=west},
+]
+%---------------- (a) budgeted agent loop ----------------
+\node[ttl] at (0,4.45) {(a) Budgeted agent loop};
+\node[box] (gen) at (1.55,3.55) {\textbf{Task generator} (seed)\\[-1pt]{\scriptsize gold $\neq$ naive answer}};
+\node[box] (store) at (1.55,2.0) {\textbf{Document store}\\[-1pt]
+  {\scriptsize people/ \ projects/ \ finance/}\\[-2pt]{\scriptsize memos/ \ notes/}\\[-2pt]
+  {\scriptsize 267--396 docs}};
+\node[lbl] at (1.55,0.55) {with corrections, superseded\\corrections, handovers,\\relocations, EUR policy};
+\draw[->, cmuted] (gen) -- (store);
+\node[box=cblue] (agent) at (4.85,3.55) {\textbf{Agent} (LLM)};
+\node[box=cyellow] (harn) at (4.85,2.0) {\textbf{Harness}\\[-1pt]{\scriptsize list $\cdot$ read $\cdot$ search}\\[-2pt]{\scriptsize submit}};
+\node[box=cink] (ledger) at (4.85,0.45) {\textbf{\$ budget ledger}\\[-1pt]{\scriptsize hard stop}};
+\draw[->, cblue] ([xshift=-5pt]agent.south) -- node[lbl, left]{tool\\call} ([xshift=-5pt]harn.north);
+\draw[->, cyellow!75!black] ([xshift=5pt]harn.north) -- node[lbl, right]{result\\+ \$ used} ([xshift=5pt]agent.south);
+\draw[<->, cmuted] (store) -- (harn);
+\draw[->, dashed, cmuted] (harn) -- node[lbl, left, xshift=-3pt]{cost of\\every call} (ledger);
+
+%---------------- (b) team structures ----------------
+\begin{scope}[xshift=7.0cm]
+\node[ttl] at (0,4.45) {(b) Team structures};
+\node[lbl, anchor=west] at (0,3.95) {Single agent};
+\node[box=cblue] (single) at (1.3,3.4) {Opus / Sonnet / Haiku};
+\node[box=cink, font=\scriptsize] (b1) at (4.05,3.4) {\$ budget};
+\draw[->, dashed, cmuted] (single) -- (b1);
+\node[lbl, anchor=west] at (0,2.85) {Lead + helpers (equal budget)};
+\node[box=cblue] (lead) at (0.65,1.5) {\textbf{Lead}\\[-1pt]Opus};
+\foreach \y/\n in {2.1/1, 1.5/2, 0.9/3} {
+  \node[box=corange, font=\scriptsize] (h\n) at (2.65,\y) {Helper};
+  \draw[->, corange] (lead.east) -- (h\n.west);
+}
+\node[lbl] at (1.5,2.5) {delegate};
+\node[box=cink, font=\scriptsize] (b2) at (4.3,1.5) {\$ budget\\shared};
+\foreach \n in {1,2,3} \draw[->, dashed, cmuted] (h\n.east) -- (b2.west);
+\draw[->, dashed, cmuted] (lead.south) |- (4.3,0.25) -- (b2.south);
+\node[lbl] at (2.45,0.0) {helpers: Opus, Sonnet or Haiku};
+\end{scope}
+
+%---------------- (c) failure-driven harness ----------------
+\begin{scope}[xshift=12.45cm]
+\node[ttl] at (0,4.45) {(c) Failure-driven harness};
+\node[lbl, anchor=west, font=\scriptsize\bfseries] at (0,3.95) {Observed failure};
+\node[lbl, anchor=west, font=\scriptsize\bfseries] at (3.35,3.95) {Component};
+\foreach \y/\f/\c in {3.3/{Trusts search snippets,\\opens few documents}/{Coverage tracker},
+                      2.4/{Reads everything,\\then adds up wrongly}/{Fact ledger\\+ calculator},
+                      1.5/{Guesses when told\\``finish now''}/{Budget pacing},
+                      0.6/{Misses corrections\\and handovers}/{Submit check}} {
+  \node[lbl, text=cink, anchor=west, align=left] at (0,\y) {\f};
+  \node[box=cgreen, font=\scriptsize\bfseries, minimum width=2.2cm] (c) at (4.6,\y) {\c};
+  \draw[->, cgreen] (2.9,\y) -- (c.west);
+}
+\end{scope}
+\end{tikzpicture}

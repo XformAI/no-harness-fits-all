@@ -1,0 +1,208 @@
+{
+  "name": "exp2_harness",
+  "description": "Harness ablation: one setting changed at a time from the experiment-1 baseline, single agents.",
+  "task_version": "v2",
+  "sizes": [
+    "hard-large",
+    "hard-xl"
+  ],
+  "tasks_per_size": 12,
+  "budgets_usd": [
+    0.75
+  ],
+  "conditions": [
+    {
+      "name": "sonnet:baseline",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {}
+    },
+    {
+      "name": "sonnet:no-search",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {
+        "search": false
+      }
+    },
+    {
+      "name": "sonnet:paged-read",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {
+        "read_mode": "paged"
+      }
+    },
+    {
+      "name": "sonnet:batch-read",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {
+        "read_mode": "batch"
+      }
+    },
+    {
+      "name": "sonnet:ctx-clear",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {
+        "context": "clear"
+      }
+    },
+    {
+      "name": "sonnet:ctx-clear-notes",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {
+        "context": "clear_notes"
+      }
+    },
+    {
+      "name": "sonnet:budget-hidden",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {
+        "show_budget": false
+      }
+    },
+    {
+      "name": "sonnet:no-parallel",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {
+        "parallel": false
+      }
+    },
+    {
+      "name": "sonnet:effort-low",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {},
+      "effort": {
+        "claude-sonnet-5-5": "low"
+      }
+    },
+    {
+      "name": "sonnet:effort-high",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {},
+      "effort": {
+        "claude-sonnet-5-5": "high"
+      }
+    },
+    {
+      "name": "sonnet:self-check",
+      "lead": "claude-sonnet-5-5",
+      "worker": null,
+      "harness": {
+        "self_check": true
+      }
+    },
+    {
+      "name": "haiku:baseline",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {}
+    },
+    {
+      "name": "haiku:no-search",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {
+        "search": false
+      }
+    },
+    {
+      "name": "haiku:paged-read",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {
+        "read_mode": "paged"
+      }
+    },
+    {
+      "name": "haiku:batch-read",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {
+        "read_mode": "batch"
+      }
+    },
+    {
+      "name": "haiku:ctx-clear",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {
+        "context": "clear"
+      }
+    },
+    {
+      "name": "haiku:ctx-clear-notes",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {
+        "context": "clear_notes"
+      }
+    },
+    {
+      "name": "haiku:budget-hidden",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {
+        "show_budget": false
+      }
+    },
+    {
+      "name": "haiku:no-parallel",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {
+        "parallel": false
+      }
+    },
+    {
+      "name": "haiku:effort-low",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {},
+      "effort": {
+        "claude-haiku-5-5": "low"
+      }
+    },
+    {
+      "name": "haiku:effort-high",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {},
+      "effort": {
+        "claude-haiku-5-5": "high"
+      }
+    },
+    {
+      "name": "haiku:self-check",
+      "lead": "claude-haiku-5-5",
+      "worker": null,
+      "harness": {
+        "self_check": true
+      }
+    }
+  ],
+  "effort": {
+    "claude-opus-5-5": "medium",
+    "claude-sonnet-5-5": "medium",
+    "claude-haiku-5-5": "medium"
+  },
+  "max_turns_lead": 60,
+  "max_turns_worker": 20,
+  "concurrency": 8,
+  "pilot": {
+    "sizes": [
+      "hard-large"
+    ],
+    "tasks_per_size": 1,
+    "budgets_usd": [
+      0.75
+    ]
+  }
+}
